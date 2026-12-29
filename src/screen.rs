@@ -99,9 +99,11 @@ impl Screen {
     fn update_32bpp(&mut self) {
         let mut buffer = vec![0u8; (4 * self.xres() * self.yres()) as usize];
 
-        let mut byte: usize = 1;
+        // Each pixel is a little-endian 32-bit number, 0xXXRRGGBB, so blue is the first byte.
+        let mut byte: usize = 0;
         for (_, _, pixel) in self.image.enumerate_pixels() {
-            buffer[byte..(byte + 2)].copy_from_slice(&pixel.0[0..2]);
+            let Rgb([r, g, b]) = *pixel;
+            buffer[byte..(byte + 3)].copy_from_slice(&[b, g, r]);
             byte += 4;
         }
 
